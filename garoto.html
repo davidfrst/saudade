@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudade e Pensamentos - Animação Vetorial Interativa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #121316;
+      color: #e4e6eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background-color: #23252b;
+      border-radius: 16px;
+      padding: 14px 14px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #2a2d43;
+      cursor: pointer;
+    }
+
+    svg#scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pause-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background-color: rgba(24, 26, 32, 0.65);
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pause-btn:hover {
+      background-color: rgba(24, 26, 32, 0.85);
+    }
+
+    .pause-btn:active {
+      transform: scale(0.94);
+    }
+
+    .controls {
+      margin-top: 16px;
+      padding: 0 6px;
+    }
+
+    .status-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #d1d5db;
+      margin-bottom: 12px;
+      letter-spacing: 0.2px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #a8c7fa 100%, #4b505c 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #a8c7fa;
+      cursor: pointer;
+      border: 2px solid #23252b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #a8c7fa;
+      cursor: pointer;
+      border: 2px solid #23252b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .percent-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: #d1d5db;
+      min-width: 38px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid #3a3e4a;
+      border-radius: 999px;
+      background: #2c2f37;
+      color: #e4e6eb;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn:hover { background: #383c46; }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn.on { background: #a8c7fa; border-color: #a8c7fa; color: #1b1d22; }
+    .ctrl-btn svg { flex: none; }
+
+    .ctrl-btn:focus-visible,
+    .pause-btn:focus-visible {
+      outline: 2px solid #a8c7fa;
+      outline-offset: 2px;
+    }
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .btn-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="viewport-wrap" id="viewport" title="Clique para alternar entre saudade e pensamento">
+      <svg id="scene" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animação vetorial de um garoto na cidade pensando na garota que ama">
+        <defs>
+          <!-- Gradiente do céu ao entardecer -->
+          <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2A2D43" />
+            <stop offset="38%" stop-color="#6B4E71" />
+            <stop offset="74%" stop-color="#D88C70" />
+            <stop offset="100%" stop-color="#F3B98B" />
+          </linearGradient>
+
+          <!-- Brilho quente do poste -->
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE7A3" stop-opacity="0.7" />
+            <stop offset="55%" stop-color="#FFD166" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#FFD166" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Luz ambiente cálida quando pensa nela -->
+          <radialGradient id="warmAura" cx="65%" cy="48%" r="55%">
+            <stop offset="0%" stop-color="#FFB4A2" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#FFB4A2" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Clip do interior do balão de pensamento -->
+          <clipPath id="bubbleClip">
+            <path d="M 105,185
+                     C 72,185 52,162 60,134
+                     C 54,104 78,78 108,82
+                     C 122,55 162,48 188,66
+                     C 214,46 258,52 274,80
+                     C 306,76 332,102 325,132
+                     C 336,160 315,188 282,186
+                     C 264,206 226,208 202,192
+                     C 176,208 134,206 116,186
+                     C 112,186 108,185 105,185 Z" />
+          </clipPath>
+        </defs>
+
+        <!-- FUNDO: CÉU DO ENTARDECER -->
+        <rect x="0" y="0" width="800" height="450" fill="url(#skyGrad)" />
+
+        <!-- Sol baixo suave no horizonte -->
+        <circle cx="390" cy="310" r="64" fill="#FBE0B8" opacity="0.35" />
+
+        <!-- Nuvens à deriva -->
+        <g id="clouds">
+          <g data-y="60" data-off="80" data-s="1.0" fill="#F3B9A8" opacity="0.35">
+            <ellipse cx="0" cy="0" rx="60" ry="9" /><ellipse cx="-26" cy="-6" rx="30" ry="8" /><ellipse cx="22" cy="-8" rx="36" ry="9" />
+          </g>
+          <g data-y="96" data-off="520" data-s="0.8" fill="#E8A9A0" opacity="0.3">
+            <ellipse cx="0" cy="0" rx="60" ry="9" /><ellipse cx="-26" cy="-6" rx="30" ry="8" /><ellipse cx="22" cy="-8" rx="36" ry="9" />
+          </g>
+          <g data-y="128" data-off="880" data-s="1.2" fill="#F6C6B0" opacity="0.28">
+            <ellipse cx="0" cy="0" rx="60" ry="9" /><ellipse cx="-26" cy="-6" rx="30" ry="8" /><ellipse cx="22" cy="-8" rx="36" ry="9" />
+          </g>
+        </g>
+
+        <!-- Pássaros cruzando o céu -->
+        <g id="birds" fill="none" stroke="#2A2335" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path data-y="110" data-off="0" d="M -8,0 Q -4,-5 0,0 Q 4,-5 8,0" />
+          <path data-y="140" data-off="300" d="M -6,0 Q -3,-4 0,0 Q 3,-4 6,0" />
+          <path data-y="82" data-off="580" d="M -7,0 Q -3.5,-4.5 0,0 Q 3.5,-4.5 7,0" />
+        </g>
+
+        <!-- Silhuetas de prédios distantes -->
+        <g fill="#2F2C44" opacity="0.72">
+          <rect x="20" y="190" width="68" height="210" rx="2" />
+          <rect x="96" y="155" width="82" height="245" rx="2" />
+          <rect x="188" y="210" width="64" height="190" rx="2" />
+          <rect x="262" y="170" width="76" height="230" rx="2" />
+          <rect x="350" y="220" width="70" height="180" rx="2" />
+          <rect x="432" y="165" width="85" height="235" rx="2" />
+          <rect x="528" y="195" width="72" height="205" rx="2" />
+          <rect x="612" y="145" width="90" height="255" rx="2" />
+          <rect x="712" y="185" width="76" height="215" rx="2" />
+        </g>
+
+        <!-- Antenas com luz de aviso piscando -->
+        <g id="antennas">
+          <line x1="137" y1="155" x2="137" y2="136" stroke="#2F2C44" stroke-width="2" />
+          <circle cx="137" cy="134" r="2.4" fill="#FF5A5A" />
+          <line x1="657" y1="145" x2="657" y2="124" stroke="#2F2C44" stroke-width="2" />
+          <circle cx="657" cy="122" r="2.4" fill="#FF5A5A" />
+          <line x1="469" y1="165" x2="469" y2="150" stroke="#2F2C44" stroke-width="2" />
+          <circle cx="469" cy="148" r="2" fill="#FF5A5A" />
+        </g>
+
+        <!-- Silhuetas de prédios em primeiro plano -->
+        <g fill="#1F1D2E">
+          <rect x="0" y="235" width="110" height="175" />
+          <rect x="122" y="205" width="94" height="205" />
+          <rect x="232" y="255" width="105" height="155" />
+          <rect x="470" y="240" width="96" height="170" />
+          <rect x="580" y="210" width="112" height="200" />
+          <rect x="704" y="245" width="96" height="165" />
+        </g>
+
+        <!-- Janelas iluminadas quentes nos prédios -->
+        <g id="windows" fill="#F8C87A" opacity="0.75">
+          <rect x="138" y="224" width="12" height="16" rx="1.5" />
+          <rect x="160" y="224" width="12" height="16" rx="1.5" />
+          <rect x="182" y="252" width="12" height="16" rx="1.5" />
+          <rect x="138" y="280" width="12" height="16" rx="1.5" />
+          <rect x="252" y="274" width="14" height="16" rx="1.5" />
+          <rect x="276" y="274" width="14" height="16" rx="1.5" />
+          <rect x="490" y="260" width="12" height="16" rx="1.5" />
+          <rect x="514" y="260" width="12" height="16" rx="1.5" />
+          <rect x="602" y="232" width="14" height="18" rx="1.5" />
+          <rect x="628" y="232" width="14" height="18" rx="1.5" />
+          <rect x="654" y="262" width="14" height="18" rx="1.5" />
+          <rect x="724" y="268" width="14" height="16" rx="1.5" />
+        </g>
+
+        <!-- Calçada e rua -->
+        <rect x="0" y="388" width="800" height="62" fill="#181722" />
+        <line x1="0" y1="388" x2="800" y2="388" stroke="#36324A" stroke-width="2" />
+
+        <!-- Tráfego: carro, ônibus e carro pequeno -->
+        <g id="car1">
+          <ellipse cx="38" cy="-2" rx="24" ry="7" fill="url(#lampGlow)" />
+          <rect x="-22" y="-12" width="44" height="8" rx="3" fill="#2B2A3D" />
+          <path d="M -12,-12 L -8,-19 L 10,-19 L 15,-12 Z" fill="#2B2A3D" />
+          <path d="M -8,-12 L -5,-17 L 3,-17 L 3,-12 Z" fill="#F8C87A" opacity="0.5" />
+          <circle cx="-12" cy="-4" r="4" fill="#111018" /><circle cx="12" cy="-4" r="4" fill="#111018" />
+          <rect x="20" y="-10" width="3" height="3" fill="#FFF3C4" />
+          <rect x="-23" y="-10" width="2.5" height="3" fill="#FF5A5A" />
+        </g>
+        <g id="bus">
+          <ellipse cx="54" cy="-2" rx="26" ry="7" fill="url(#lampGlow)" />
+          <rect x="-40" y="-24" width="80" height="20" rx="4" fill="#3B2F4F" />
+          <g fill="#F8C87A" opacity="0.8">
+            <rect x="-34" y="-20" width="9" height="8" rx="1" /><rect x="-21" y="-20" width="9" height="8" rx="1" />
+            <rect x="-8" y="-20" width="9" height="8" rx="1" /><rect x="5" y="-20" width="9" height="8" rx="1" />
+            <rect x="19" y="-20" width="14" height="8" rx="1" />
+          </g>
+          <circle cx="-24" cy="-4" r="4.5" fill="#111018" /><circle cx="24" cy="-4" r="4.5" fill="#111018" />
+          <rect x="38" y="-10" width="3" height="3" fill="#FFF3C4" />
+          <rect x="-41" y="-10" width="2.5" height="3" fill="#FF5A5A" />
+        </g>
+        <g id="car2">
+          <ellipse cx="34" cy="-2" rx="22" ry="6" fill="url(#lampGlow)" />
+          <rect x="-20" y="-11" width="40" height="7" rx="3" fill="#4A3A4F" />
+          <path d="M -11,-11 L -7,-17 L 9,-17 L 13,-11 Z" fill="#4A3A4F" />
+          <circle cx="-11" cy="-4" r="3.6" fill="#111018" /><circle cx="11" cy="-4" r="3.6" fill="#111018" />
+          <rect x="18" y="-9" width="3" height="3" fill="#FFF3C4" />
+          <rect x="-21" y="-9" width="2.5" height="3" fill="#FF5A5A" />
+        </g>
+
+        <!-- Poste de luz na calçada à esquerda -->
+        <g id="streetlamp">
+          <rect x="58" y="138" width="6" height="250" fill="#171620" />
+          <path d="M 61,142 Q 61,126 84,126" fill="none" stroke="#171620" stroke-width="5" stroke-linecap="round" />
+          <ellipse cx="86" cy="133" rx="11" ry="5" fill="#171620" />
+          <circle cx="86" cy="137" r="5" fill="#FFF3C4" />
+          <circle id="lamp-glow" cx="86" cy="137" r="46" fill="url(#lampGlow)" />
+        </g>
+
+        <!-- Camada de tonalidade fria (saudade, 0%) e cálida (apaixonado, 100%) -->
+        <rect id="sad-tint" x="0" y="0" width="800" height="450" fill="#161D36" opacity="0" pointer-events="none" />
+        <rect id="happy-aura" x="0" y="0" width="800" height="450" fill="url(#warmAura)" opacity="1" pointer-events="none" />
+
+        <!-- Partículas suaves do entardecer -->
+        <g id="dust-motes" fill="#FFE6C2" opacity="0.45">
+          <circle cx="150" cy="295" r="2.2" />
+          <circle cx="340" cy="240" r="1.8" />
+          <circle cx="420" cy="325" r="2.5" />
+          <circle cx="675" cy="175" r="2.0" />
+          <circle cx="745" cy="310" r="2.3" />
+          <circle cx="290" cy="355" r="1.7" />
+        </g>
+
+        <!-- ============================================================ -->
+        <!-- BALÃO DE PENSAMENTO E A GAROTA (CANTO SUPERIOR ESQUERDO)     -->
+        <!-- ============================================================ -->
+        <g id="thought-group">
+          <!-- Bolhas pequenas ligando o garoto ao balão -->
+          <circle id="trail-dot-1" cx="408" cy="204" r="7" fill="#FFFDF9" stroke="#1E1B24" stroke-width="2.2" />
+          <circle id="trail-dot-2" cx="372" cy="182" r="12" fill="#FFFDF9" stroke="#1E1B24" stroke-width="2.2" />
+
+          <!-- Nuvem principal do balão de pensamento -->
+          <g id="cloud-bubble">
+            <path d="M 105,185
+                     C 72,185 52,162 60,134
+                     C 54,104 78,78 108,82
+                     C 122,55 162,48 188,66
+                     C 214,46 258,52 274,80
+                     C 306,76 332,102 325,132
+                     C 336,160 315,188 282,186
+                     C 264,206 226,208 202,192
+                     C 176,208 134,206 116,186
+                     C 112,186 108,185 105,185 Z"
+                  fill="#FFFDF9" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Interior recortado do balão -->
+            <g clip-path="url(#bubbleClip)">
+              <!-- Fundo suave rosado dentro do balão -->
+              <rect x="45" y="40" width="300" height="180" fill="#FFF3F6" />
+
+              <!-- Garota (mesmo estilo 2D anime, mecha azul estilo Kirara e piercing na sobrancelha esquerda) -->
+              <g id="girl-character" transform="translate(192, 134)">
+                <!-- Cabelo longo preto/castanho-escuro atrás -->
+                <path d="M -52,-12
+                         C -58,18 -64,46 -56,74
+                         L 56,74
+                         C 64,46 58,18 52,-12
+                         C 48,-46 24,-62 0,-62
+                         C -24,-62 -48,-46 -52,-12 Z"
+                      fill="#181920" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+
+                <!-- Pontas repicadas laterais do cabelo -->
+                <path d="M -54,28 L -64,42 L -51,46" fill="#181920" stroke="#1E1B24" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M 54,28 L 64,42 L 51,46" fill="#181920" stroke="#1E1B24" stroke-width="2.2" stroke-linejoin="round" />
+
+                <!-- Pescoço e ombros com regata rosa/lilás -->
+                <rect x="-11" y="22" width="22" height="16" rx="4" fill="#F2C8B4" stroke="#1E1B24" stroke-width="2.2" />
+                <path d="M -36,68 C -36,46 -22,36 0,36 C 22,36 36,46 36,68 Z"
+                      fill="#D896C8" stroke="#1E1B24" stroke-width="2.4" />
+                <!-- Decote e alças da regata -->
+                <path d="M -18,37 Q 0,48 18,37" fill="#F2C8B4" stroke="#1E1B24" stroke-width="2.1" />
+                <line x1="-22" y1="36" x2="-22" y2="48" stroke="#1E1B24" stroke-width="2.1" />
+                <line x1="22" y1="36" x2="22" y2="48" stroke="#1E1B24" stroke-width="2.1" />
+
+                <!-- Rosto da garota -->
+                <path d="M -33,-16
+                         C -33,8 -20,25 0,26
+                         C 20,25 33,8 33,-16
+                         C 33,-38 18,-50 0,-50
+                         C -18,-50 -33,-38 -33,-16 Z"
+                      fill="#F7D3C0" stroke="#1E1B24" stroke-width="2.4" />
+
+                <!-- Rubor rosado nas bochechas -->
+                <ellipse cx="-19" cy="4" rx="7" ry="4" fill="#F48FB1" opacity="0.55" />
+                <ellipse cx="19" cy="4" rx="7" ry="4" fill="#F48FB1" opacity="0.55" />
+
+                <!-- Olhos felizes curvados sorrindo -->
+                <path d="M -21,-4 Q -14,-11 -7,-4" fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M 7,-4 Q 14,-11 21,-4" fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linecap="round" />
+
+                <!-- Nariz minimalista e sorriso doce -->
+                <path d="M 0,1 L -1.5,5 L 1,5.5" fill="none" stroke="#C9967E" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M -7,11 Q 0,18 7,11" fill="#E57373" stroke="#1E1B24" stroke-width="2.1" stroke-linecap="round" />
+
+                <!-- Franja frontal do cabelo (preta + mecha azul-ciano estilo Kirara) -->
+                <path d="M -37,-12
+                         C -38,-38 -20,-54 0,-54
+                         C 20,-54 38,-38 37,-12
+                         C 32,-20 26,-24 21,-18
+                         C 17,-25 11,-27 6,-20
+                         C 0,-26 -6,-26 -11,-19
+                         C -18,-25 -27,-22 -37,-12 Z"
+                      fill="#181920" stroke="#1E1B24" stroke-width="2.3" stroke-linejoin="round" />
+
+                <!-- Mecha azul-ciano na franja (lado direito visual / esquerdo dela) -->
+                <path d="M 3,-52
+                         C 14,-51 24,-42 26,-22
+                         C 21,-24 17,-22 14,-17
+                         C 11,-22 7,-23 4,-19
+                         C 3,-32 2,-43 3,-52 Z"
+                      fill="#22D3EE" stroke="#1E1B24" stroke-width="2.0" stroke-linejoin="round" />
+
+                <!-- Sobrancelhas (sobrancelha esquerda dela visível com piercing barbell prateado) -->
+                <path d="M -21,-14 Q -14,-17 -8,-14" fill="none" stroke="#1E1B24" stroke-width="2.0" stroke-linecap="round" />
+                <path d="M 8,-14 Q 15,-17 22,-14" fill="none" stroke="#1E1B24" stroke-width="2.0" stroke-linecap="round" />
+
+                <!-- Piercing barbell prata na sobrancelha esquerda dela (x ≈ 19, y ≈ -15) -->
+                <g id="eyebrow-piercing">
+                  <line x1="17" y1="-19" x2="21" y2="-11" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="17" cy="-19" r="1.9" fill="#F8FAFC" stroke="#1E1B24" stroke-width="1.0" />
+                  <circle cx="21" cy="-11" r="1.9" fill="#F8FAFC" stroke="#1E1B24" stroke-width="1.0" />
+                </g>
+              </g>
+
+              <!-- Pequenos corações flutuando dentro do balão -->
+              <g id="bubble-hearts" fill="#FF6B9D">
+                <path transform="translate(106, 118) scale(0.75)" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+                <path transform="translate(278, 110) scale(0.85)" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+                <path transform="translate(120, 158) scale(0.6)" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+                <path transform="translate(266, 156) scale(0.65)" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+              </g>
+            </g>
+
+            <!-- Contorno superior reforçado do balão -->
+            <path d="M 105,185
+                     C 72,185 52,162 60,134
+                     C 54,104 78,78 108,82
+                     C 122,55 162,48 188,66
+                     C 214,46 258,52 274,80
+                     C 306,76 332,102 325,132
+                     C 336,160 315,188 282,186
+                     C 264,206 226,208 202,192
+                     C 176,208 134,206 116,186
+                     C 112,186 108,185 105,185 Z"
+                  fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+          </g>
+        </g>
+
+        <!-- ============================================================ -->
+        <!-- O GAROTO (LADO DIREITO — ESTILO 2D ANIME UNIFICADO)          -->
+        <!-- ============================================================ -->
+        <g id="boy-root">
+          <!-- Tronco com camiseta preta lisa neutra -->
+          <g id="boy-torso">
+            <path d="M 412,450
+                     C 414,352 436,312 492,306
+                     L 552,306
+                     C 608,312 630,352 632,450 Z"
+                  fill="#18191E" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Dobras sutis da camiseta -->
+            <path d="M 454,352 Q 464,386 458,425" fill="none" stroke="#262830" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M 590,352 Q 580,386 586,425" fill="none" stroke="#262830" stroke-width="2.2" stroke-linecap="round" />
+
+            <!-- Gola careca preta -->
+            <path d="M 490,306 Q 522,330 554,306" fill="none" stroke="#262830" stroke-width="3" stroke-linecap="round" />
+            <path d="M 492,306 Q 522,324 552,306" fill="#C08560" stroke="#1E1B24" stroke-width="2.2" />
+          </g>
+
+          <!-- Pescoço curto e proporcional (sem alongamento) -->
+          <g id="boy-neck">
+            <path d="M 503,280 L 503,310 Q 522,318 541,310 L 541,280 Z"
+                  fill="#D8A27E" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- Sombra cel-shaded curta sob o queixo -->
+            <path d="M 504,284 Q 522,296 540,284 L 540,292 Q 522,302 504,292 Z"
+                  fill="#C08560" />
+          </g>
+
+          <!-- Cabeça e expressões do garoto (SEM ORELHAS) -->
+          <g id="boy-head-group">
+            <!-- Contorno limpo do rosto (mesma base anatômica 2D anime da garota, sem orelhas) -->
+            <path d="M 472,216
+                     C 472,254 491,284 520,286
+                     C 549,284 568,254 568,216
+                     C 568,180 547,160 520,160
+                     C 493,160 472,180 472,216 Z"
+                  fill="#D8A27E" stroke="#1E1B24" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Sombra suave na lateral direita do rosto -->
+            <path d="M 552,186
+                     C 562,198 564,218 558,240
+                     C 552,262 537,279 520,284
+                     C 534,277 546,258 550,236
+                     C 554,216 553,198 552,186 Z"
+                  fill="#C08560" opacity="0.55" />
+
+            <!-- Rubor tímido rosado nas bochechas (controlado pelo slider) -->
+            <g id="boy-blush" opacity="1">
+              <ellipse cx="491" cy="242" rx="13" ry="7" fill="#F28482" opacity="0.65" />
+              <ellipse cx="545" cy="242" rx="13" ry="7" fill="#F28482" opacity="0.65" />
+              <line x1="484" y1="244" x2="488" y2="239" stroke="#D95D67" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="491" y1="245" x2="495" y2="240" stroke="#D95D67" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="539" y1="245" x2="543" y2="240" stroke="#D95D67" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="546" y1="244" x2="550" y2="239" stroke="#D95D67" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <!-- OLHOS CASTANHOS 2D ANIME -->
+            <!-- Olho esquerdo (mais voltado para o balão à esquerda) -->
+            <g id="boy-eye-left" transform="translate(496, 224)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#FFFDF9" stroke="#1E1B24" stroke-width="2.1" />
+              <!-- Íris castanha -->
+              <circle id="iris-left" cx="-1.5" cy="-0.5" r="6.2" fill="#3A2214" />
+              <circle cx="-1.5" cy="-0.5" r="3.1" fill="#1B0F08" />
+              <!-- Brilhos nos olhos -->
+              <circle id="shine-left-1" cx="-3.5" cy="-3" r="2.2" fill="#FFFFFF" />
+              <circle id="shine-left-2" cx="1.5" cy="2.2" r="1.1" fill="#FFFFFF" />
+              <!-- Pálpebra superior caída para estado triste (0%) -->
+              <path id="sad-lid-left" d="M -9.5,-2 Q 0,3 9.5,-2 L 9.5,-11 L -9.5,-11 Z" fill="#D8A27E" opacity="0" />
+              <path d="M -9.5,-2 Q 0,-11 9.5,-2" fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Olho direito -->
+            <g id="boy-eye-right" transform="translate(539, 224)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#FFFDF9" stroke="#1E1B24" stroke-width="2.1" />
+              <!-- Íris castanha -->
+              <circle id="iris-right" cx="-1.5" cy="-0.5" r="6.2" fill="#3A2214" />
+              <circle cx="-1.5" cy="-0.5" r="3.1" fill="#1B0F08" />
+              <!-- Brilhos nos olhos -->
+              <circle id="shine-right-1" cx="-3.5" cy="-3" r="2.2" fill="#FFFFFF" />
+              <circle id="shine-right-2" cx="1.5" cy="2.2" r="1.1" fill="#FFFFFF" />
+              <!-- Pálpebra superior caída para estado triste (0%) -->
+              <path id="sad-lid-right" d="M -9.5,-2 Q 0,3 9.5,-2 L 9.5,-11 L -9.5,-11 Z" fill="#D8A27E" opacity="0" />
+              <path d="M -9.5,-2 Q 0,-11 9.5,-2" fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Sobrancelhas pretas expressivas -->
+            <path id="boy-brow-left" d="M 485,209 Q 496,204 506,208" fill="none" stroke="#14161B" stroke-width="2.8" stroke-linecap="round" />
+            <path id="boy-brow-right" d="M 529,208 Q 539,204 550,209" fill="none" stroke="#14161B" stroke-width="2.8" stroke-linecap="round" />
+
+            <!-- Nariz minimalista estilo anime -->
+            <path d="M 516,232 L 513.5,241 L 517,242.5" fill="none" stroke="#A66D4B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Boca (alterna suavemente entre triste 0% e sorriso tímido 100%) -->
+            <path id="boy-mouth-sad" d="M 510,261 Q 518,255 526,261" fill="none" stroke="#1E1B24" stroke-width="2.3" stroke-linecap="round" opacity="0" />
+            <path id="boy-mouth-happy" d="M 508,257 Q 518,266 529,257" fill="none" stroke="#1E1B24" stroke-width="2.4" stroke-linecap="round" opacity="1" />
+
+            <!-- Suspiro sutil quando está triste (0%) -->
+            <g id="boy-sigh" opacity="0" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round" fill="none">
+              <path d="M 496,265 Q 484,268 476,263" />
+              <path d="M 492,271 Q 482,274 475,270" />
+            </g>
+
+            <!-- ========================================================== -->
+            <!-- CABELO PRETO CACHEADO ONDULADO 2D ANIME                     -->
+            <!-- Topo cacheado natural + laterais curtas e rentes às têmporas -->
+            <!-- ========================================================== -->
+            <g id="boy-hair" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Coroa e volume superior cacheado natural (baixo volume, sem degradê) -->
+              <path d="M 471,203
+                       C 467,194 468,183 473,175
+                       C 472,163 481,153 493,150
+                       C 501,142 515,140 524,145
+                       C 535,141 549,145 556,154
+                       C 567,158 573,169 570,180
+                       C 574,188 573,197 569,204
+                       C 568,195 564,187 558,182
+                       C 542,177 526,177 518,179
+                       C 506,177 491,177 479,183
+                       C 474,188 471,195 471,203 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.4" />
+
+              <!-- Laterais curtas, baixas e bem rentes às têmporas (terminam na altura superior dos olhos/têmporas) -->
+              <path d="M 478,180
+                       C 471,186 469,195 471,204
+                       C 471,208 470,211 469,213
+                       C 473,212 475,207 476,200
+                       C 477,193 480,187 484,183 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+              <path d="M 562,180
+                       C 569,186 571,195 569,204
+                       C 569,208 570,211 571,213
+                       C 567,212 565,207 564,200
+                       C 563,193 560,187 556,183 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Mechas cacheadas em S e C caindo suavemente sobre a testa -->
+              <!-- Mecha frontal esquerda -->
+              <path d="M 484,177
+                       C 477,184 477,194 483,200
+                       C 486,203 489,204 491,203
+                       C 487,199 486,192 490,185
+                       C 492,181 495,178 498,176 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Mecha frontal centro-esquerda -->
+              <path d="M 498,174
+                       C 492,182 494,193 501,199
+                       C 505,202 509,202 511,200
+                       C 506,196 504,189 508,182
+                       C 510,178 513,175 516,174 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Mecha central em S -->
+              <path d="M 514,173
+                       C 510,182 513,193 520,198
+                       C 524,200 528,199 529,197
+                       C 524,193 522,186 525,179
+                       C 527,176 530,174 532,173 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Mecha frontal centro-direita -->
+              <path d="M 531,174
+                       C 528,182 531,192 538,197
+                       C 542,199 545,199 547,197
+                       C 542,193 540,186 543,180
+                       C 545,177 547,175 549,174 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Mecha frontal direita curta -->
+              <path d="M 548,176
+                       C 547,183 550,192 556,196
+                       C 559,198 561,197 562,195
+                       C 558,191 556,185 557,179 Z"
+                    fill="#14161B" stroke="#1E1B24" stroke-width="2.1" />
+
+              <!-- Cachos orgânicos no topo da coroa -->
+              <path d="M 488,154 C 483,160 485,168 492,171" fill="none" stroke="#2A2E38" stroke-width="2.0" />
+              <path d="M 507,148 C 501,155 504,164 512,167" fill="none" stroke="#2A2E38" stroke-width="2.0" />
+              <path d="M 528,148 C 522,155 525,164 533,167" fill="none" stroke="#2A2E38" stroke-width="2.0" />
+              <path d="M 547,155 C 542,161 544,169 551,171" fill="none" stroke="#2A2E38" stroke-width="2.0" />
+
+              <!-- Brilhos suaves definindo a textura ondulada -->
+              <path d="M 496,158 Q 505,154 513,158" fill="none" stroke="#363B48" stroke-width="1.6" />
+              <path d="M 523,157 Q 533,153 541,158" fill="none" stroke="#363B48" stroke-width="1.6" />
+              <path d="M 474,187 Q 473,193 474,199" fill="none" stroke="#363B48" stroke-width="1.3" />
+              <path d="M 566,187 Q 567,193 566,199" fill="none" stroke="#363B48" stroke-width="1.3" />
+            </g>
+          </g>
+
+          <!-- Pequenos corações rosados subindo perto do garoto (100%) -->
+          <g id="boy-hearts" fill="#FF6B9D">
+            <path id="b-heart-1" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+            <path id="b-heart-2" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+            <path id="b-heart-3" d="M 0,4 C -6,-3 -14,2 -10,10 C -6,16 0,20 0,20 C 0,20 6,16 10,10 C 14,2 6,-3 0,4 Z" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- Botão discreto de pausar/continuar no canto superior direito -->
+      <button class="pause-btn" id="pauseBtn" type="button" aria-label="Pausar ou continuar animação" title="Pausar animação">
+        <svg id="pauseIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
+          <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
+        </svg>
+        <svg id="playIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display: none;">
+          <path d="M 4,2.5 L 13,8 L 4,13.5 Z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Controles minimalistas abaixo da cena -->
+    <div class="controls">
+      <div class="status-label" id="statusLabel">Saudade em São Paulo...</div>
+      <div class="slider-row">
+        <input type="range" id="emotionSlider" min="0" max="100" value="0" aria-label="Nível de pensamento e timidez" />
+        <span class="percent-text" id="percentText">0%</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="toggleBtn" class="ctrl-btn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"/></svg><span>Alternar</span></button>
+        <button type="button" id="autoBtn" class="ctrl-btn" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg><span id="autoLabel">Automático: desligado</span></button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const slider = document.getElementById("emotionSlider");
+      const percentText = document.getElementById("percentText");
+      const statusLabel = document.getElementById("statusLabel");
+      const viewport = document.getElementById("viewport");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const playIcon = document.getElementById("playIcon");
+
+      // Elementos animados do SVG
+      const sadTint = document.getElementById("sad-tint");
+      const happyAura = document.getElementById("happy-aura");
+      const trailDot1 = document.getElementById("trail-dot-1");
+      const trailDot2 = document.getElementById("trail-dot-2");
+      const cloudBubble = document.getElementById("cloud-bubble");
+      const girlCharacter = document.getElementById("girl-character");
+      const bubbleHearts = document.getElementById("bubble-hearts");
+
+      const boyHeadGroup = document.getElementById("boy-head-group");
+      const boyTorso = document.getElementById("boy-torso");
+      const boyEyeLeft = document.getElementById("boy-eye-left");
+      const boyEyeRight = document.getElementById("boy-eye-right");
+      const boyBlush = document.getElementById("boy-blush");
+      const sadLidLeft = document.getElementById("sad-lid-left");
+      const sadLidRight = document.getElementById("sad-lid-right");
+      const irisLeft = document.getElementById("iris-left");
+      const irisRight = document.getElementById("iris-right");
+      const boyBrowLeft = document.getElementById("boy-brow-left");
+      const boyBrowRight = document.getElementById("boy-brow-right");
+      const boyMouthSad = document.getElementById("boy-mouth-sad");
+      const boyMouthHappy = document.getElementById("boy-mouth-happy");
+      const boySigh = document.getElementById("boy-sigh");
+      const bHeart1 = document.getElementById("b-heart-1");
+      const bHeart2 = document.getElementById("b-heart-2");
+      const bHeart3 = document.getElementById("b-heart-3");
+      const dustMotes = document.getElementById("dust-motes");
+      const clouds = Array.from(document.querySelectorAll("#clouds > g"));
+      const birds = Array.from(document.querySelectorAll("#birds path"));
+      const windows = Array.from(document.querySelectorAll("#windows rect"));
+      const antennaLights = Array.from(document.querySelectorAll("#antennas circle"));
+      const car1 = document.getElementById("car1");
+      const bus = document.getElementById("bus");
+      const car2 = document.getElementById("car2");
+      const lampGlow = document.getElementById("lamp-glow");
+      const toggleBtn = document.getElementById("toggleBtn");
+      const autoBtn = document.getElementById("autoBtn");
+      const autoLabel = document.getElementById("autoLabel");
+
+      let currentVal = 0;       // Valor atual (0 a 100)
+      let targetVal = 0;        // começa triste (0%), sem transição inicial
+      let isAutoTransition = false;
+      let isPaused = false;
+      let elapsed = 0;
+      let lastTime = performance.now();
+
+      function clamp(num, min, max) {
+        return Math.min(Math.max(num, min), max);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function updateSliderVisual(val) {
+        const rounded = Math.round(val);
+        slider.value = rounded;
+        percentText.textContent = rounded + "%";
+        slider.style.background = `linear-gradient(to right, #a8c7fa ${val}%, #4b505c ${val}%)`;
+
+        if (rounded <= 30) {
+          statusLabel.textContent = "Saudade em São Paulo...";
+        } else if (rounded <= 65) {
+          statusLabel.textContent = "Lembrando dela...";
+        } else {
+          statusLabel.textContent = "Timidez e sorriso";
+        }
+      }
+
+      // Cidade viva, independente do slider
+      function renderWorld(timeSec) {
+        clouds.forEach((c, i) => {
+          const x = ((timeSec * (5 + i * 1.5) + parseFloat(c.dataset.off)) % 1100) - 150;
+          const y = parseFloat(c.dataset.y) + Math.sin(timeSec * 0.4 + i * 2) * 2;
+          c.setAttribute("transform", `translate(${x.toFixed(2)}, ${y.toFixed(2)}) scale(${c.dataset.s})`);
+        });
+
+        birds.forEach((b, i) => {
+          const x = ((timeSec * 22 + parseFloat(b.dataset.off)) % 900) - 50;
+          const y = parseFloat(b.dataset.y) + Math.sin(timeSec * 1.3 + i * 2) * 6;
+          const flap = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 7 + i * 1.5));
+          b.setAttribute("transform", `translate(${x.toFixed(2)}, ${y.toFixed(2)}) scale(1, ${flap.toFixed(3)})`);
+        });
+
+        windows.forEach((w, i) => {
+          const k = Math.sin(timeSec * 0.35 + i * 2.3);
+          w.setAttribute("opacity", (0.15 + 0.85 * smoothstep(-0.35, 0.15, k)).toFixed(3));
+        });
+
+        const blinkOn = Math.sin(timeSec * 3) > 0.55;
+        antennaLights.forEach((a, i) => {
+          const on = Math.sin(timeSec * 3 + i * 1.3) > 0.55;
+          a.setAttribute("opacity", on ? "1" : "0.15");
+        });
+
+        // Carro (esq → dir), ônibus (dir → esq) e carro pequeno (esq → dir, mais rápido)
+        const y = 432;
+        const c1x = ((timeSec * 55) % 1000) - 100;
+        car1.setAttribute("transform", `translate(${c1x.toFixed(1)}, ${y})`);
+        const bx = 900 - ((timeSec * 38 + 300) % 1000);
+        bus.setAttribute("transform", `translate(${bx.toFixed(1)}, ${y}) scale(-1, 1)`);
+        const c2x = ((timeSec * 80 + 500) % 1000) - 100;
+        car2.setAttribute("transform", `translate(${c2x.toFixed(1)}, ${y})`);
+
+        lampGlow.setAttribute("opacity", (0.85 + 0.12 * Math.sin(timeSec * 2.6) + 0.03 * Math.sin(timeSec * 17)).toFixed(3));
+      }
+
+      function renderScene(val, timeSec) {
+        renderWorld(timeSec);
+        const t = clamp(val / 100, 0, 1);
+        const breathe = Math.sin(timeSec * 2.1);
+        const floatSlow = Math.sin(timeSec * 1.7);
+
+        // Iluminação e atmosfera
+        sadTint.setAttribute("opacity", (0.34 * (1 - t)).toFixed(3));
+        happyAura.setAttribute("opacity", (0.95 * t).toFixed(3));
+
+        // Partículas flutuantes suaves
+        dustMotes.setAttribute("transform", `translate(0, ${(floatSlow * 4).toFixed(2)})`);
+
+        // Bolhas do pensamento em sequência
+        const d1 = smoothstep(0.08, 0.35, t);
+        const d2 = smoothstep(0.22, 0.52, t);
+        const bScale = smoothstep(0.35, 0.85, t);
+
+        trailDot1.setAttribute("opacity", d1.toFixed(3));
+        trailDot1.setAttribute("transform", `translate(0, ${(floatSlow * 2.5).toFixed(2)})`);
+
+        trailDot2.setAttribute("opacity", d2.toFixed(3));
+        trailDot2.setAttribute("transform", `translate(0, ${(Math.sin(timeSec * 1.7 + 0.8) * 3.5).toFixed(2)})`);
+
+        cloudBubble.setAttribute("opacity", bScale.toFixed(3));
+        const bubbleScaleVal = 0.72 + 0.28 * bScale;
+        const bubbleY = (1 - bScale) * 18 + Math.sin(timeSec * 1.6 + 1.4) * 3.5;
+        cloudBubble.setAttribute(
+          "transform",
+          `translate(192, 132) scale(${bubbleScaleVal.toFixed(3)}) translate(-192, ${(-132 + bubbleY).toFixed(2)})`
+        );
+
+        // Movimento sutil da garota dentro do balão
+        const girlBob = Math.sin(timeSec * 2.4) * 1.8;
+        girlCharacter.setAttribute("transform", `translate(192, ${(134 + girlBob).toFixed(2)})`);
+        bubbleHearts.setAttribute("opacity", (0.5 + 0.5 * Math.sin(timeSec * 2.8)).toFixed(2));
+
+        // Cabeça e olhar do garoto (abaixa um pouco quando triste, ergue e inclina levemente quando feliz)
+        const headTilt = lerp(-4.5, 1.5, t) + breathe * 0.6;
+        const headY = lerp(5.5, 0, t) + breathe * 1.1;
+        boyHeadGroup.setAttribute(
+          "transform",
+          `translate(520, ${(225 + headY).toFixed(2)}) rotate(${headTilt.toFixed(2)}) translate(-520, -225)`
+        );
+
+        // Respiração do tronco, em sincronia com a cabeça
+        boyTorso.setAttribute(
+          "transform",
+          `translate(522, 450) scale(1, ${(1 + breathe * 0.004).toFixed(4)}) translate(-522, -450)`
+        );
+
+        // Piscar (a cada ~4.2s, dura ~0.16s)
+        const blinkPhase = timeSec % 4.2;
+        const blink = blinkPhase < 0.16 ? Math.sin((blinkPhase / 0.16) * Math.PI) : 0;
+        const eyeScaleY = (1 - 0.92 * blink).toFixed(3);
+        boyEyeLeft.setAttribute("transform", `translate(496, 224) scale(1, ${eyeScaleY})`);
+        boyEyeRight.setAttribute("transform", `translate(539, 224) scale(1, ${eyeScaleY})`);
+
+        // Olhos e pálpebras
+        const sadEyeFactor = 1 - smoothstep(0.15, 0.65, t);
+        sadLidLeft.setAttribute("opacity", sadEyeFactor.toFixed(3));
+        sadLidRight.setAttribute("opacity", sadEyeFactor.toFixed(3));
+
+        // Íris olha para baixo na saudade (0%) e na direção dela no balão (100%)
+        const irisX = lerp(-0.5, -2.2, t);
+        const irisY = lerp(2.2, -1.0, t);
+        irisLeft.setAttribute("cx", irisX.toFixed(2));
+        irisLeft.setAttribute("cy", irisY.toFixed(2));
+        irisRight.setAttribute("cx", irisX.toFixed(2));
+        irisRight.setAttribute("cy", irisY.toFixed(2));
+
+        // Sobrancelhas: arqueadas para cima no centro quando triste, suaves quando feliz
+        const browOuterY = lerp(212, 208.5, t);
+        const browInnerY = lerp(205, 208, t);
+        boyBrowLeft.setAttribute("d", `M 485,${browOuterY.toFixed(1)} Q 496,204 506,${browInnerY.toFixed(1)}`);
+        boyBrowRight.setAttribute("d", `M 529,${browInnerY.toFixed(1)} Q 539,204 550,${browOuterY.toFixed(1)}`);
+
+        // Boca e suspiro
+        const sadMouthOp = 1 - smoothstep(0.25, 0.55, t);
+        const happyMouthOp = smoothstep(0.45, 0.78, t);
+        boyMouthSad.setAttribute("opacity", sadMouthOp.toFixed(3));
+        boyMouthHappy.setAttribute("opacity", happyMouthOp.toFixed(3));
+
+        const sighPulse = Math.max(0, Math.sin(timeSec * 1.8));
+        boySigh.setAttribute("opacity", (sadMouthOp * 0.7 * sighPulse).toFixed(3));
+        boySigh.setAttribute("transform", `translate(${(-sighPulse * 6).toFixed(2)}, ${(sighPulse * 2).toFixed(2)})`);
+
+        // Rubor tímido
+        const blushOp = smoothstep(0.4, 0.9, t);
+        boyBlush.setAttribute("opacity", blushOp.toFixed(3));
+
+        // Corações flutuantes ao redor do garoto (visíveis acima de 60%)
+        const heartsOp = smoothstep(0.58, 0.95, t);
+        const h1Cycle = (timeSec * 0.55) % 1;
+        const h2Cycle = (timeSec * 0.55 + 0.35) % 1;
+        const h3Cycle = (timeSec * 0.55 + 0.7) % 1;
+
+        bHeart1.setAttribute("opacity", (heartsOp * Math.sin(h1Cycle * Math.PI)).toFixed(3));
+        bHeart1.setAttribute(
+          "transform",
+          `translate(${(455 - h1Cycle * 10).toFixed(1)}, ${(205 - h1Cycle * 42).toFixed(1)}) scale(0.75)`
+        );
+
+        bHeart2.setAttribute("opacity", (heartsOp * Math.sin(h2Cycle * Math.PI)).toFixed(3));
+        bHeart2.setAttribute(
+          "transform",
+          `translate(${(582 + h2Cycle * 10).toFixed(1)}, ${(190 - h2Cycle * 46).toFixed(1)}) scale(0.85)`
+        );
+
+        bHeart3.setAttribute("opacity", (heartsOp * Math.sin(h3Cycle * Math.PI)).toFixed(3));
+        bHeart3.setAttribute(
+          "transform",
+          `translate(${(472 - h3Cycle * 8).toFixed(1)}, ${(152 - h3Cycle * 36).toFixed(1)}) scale(0.6)`
+        );
+      }
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (!isPaused) {
+          elapsed += dt;
+
+          if (isAutoTransition) {
+            const diff = targetVal - currentVal;
+            if (Math.abs(diff) < 0.25) {
+              currentVal = targetVal;
+              isAutoTransition = false;
+            } else {
+              currentVal += diff * Math.min(1, dt * 3.2);
+            }
+            updateSliderVisual(currentVal);
+          }
+
+          if (autoLoop && !isAutoTransition) {
+            holdTimer += dt;
+            if (holdTimer > 2.5) {
+              holdTimer = 0;
+              goTo(currentVal >= 50 ? 0 : 100);
+            }
+          }
+
+          renderScene(currentVal, elapsed);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Alternar manual e modo automático em loop
+      let autoLoop = false;
+      let holdTimer = 0;
+
+      function goTo(v) {
+        targetVal = v;
+        isAutoTransition = true;
+      }
+
+      function setAuto(on) {
+        autoLoop = on;
+        holdTimer = 0;
+        autoLabel.textContent = on ? "Automático: ligado" : "Automático: desligado";
+        autoBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        autoBtn.classList.toggle("on", on);
+        if (on) goTo(currentVal >= 50 ? 0 : 100);
+      }
+
+      toggleBtn.addEventListener("click", function () {
+        goTo(currentVal >= 50 ? 0 : 100);
+      });
+      autoBtn.addEventListener("click", function () {
+        setAuto(!autoLoop);
+      });
+
+      // Controle manual arrastando o slider
+      slider.addEventListener("input", function () {
+        if (autoLoop) setAuto(false);
+        isAutoTransition = false;
+        currentVal = parseFloat(slider.value);
+        targetVal = currentVal;
+        updateSliderVisual(currentVal);
+        renderScene(currentVal, elapsed);
+      });
+
+      // Clicar na cena alterna suavemente entre 0% e 100%
+      viewport.addEventListener("click", function (e) {
+        if (e.target.closest("#pauseBtn")) return;
+        targetVal = currentVal >= 50 ? 0 : 100;
+        isAutoTransition = true;
+        if (isPaused) {
+          isPaused = false;
+          pauseIcon.style.display = "block";
+          playIcon.style.display = "none";
+          pauseBtn.title = "Pausar animação";
+          pauseBtn.setAttribute("aria-label", "Pausar animação");
+        }
+      });
+
+      // Botão de pausar / continuar
+      pauseBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        isPaused = !isPaused;
+        pauseIcon.style.display = isPaused ? "none" : "block";
+        playIcon.style.display = isPaused ? "block" : "none";
+        pauseBtn.title = isPaused ? "Continuar animação" : "Pausar animação";
+        pauseBtn.setAttribute("aria-label", pauseBtn.title);
+      });
+
+      // Inicializa estado e loop de animação
+      updateSliderVisual(currentVal);
+      renderScene(currentVal, 0);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+  <script>
+    function sendHeight() {
+      var card = document.querySelector(".card");
+      parent.postMessage({ h: card.offsetHeight + 32 }, location.origin);
+    }
+    window.addEventListener("load", sendHeight);
+    window.addEventListener("resize", sendHeight);
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudade</title>
+  <style>
+    body { margin: 0; background: #121316; color: #e4e6eb; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 14px; }
+    nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    nav button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid #3a3e4a; border-radius: 999px; background: #2c2f37; color: #e4e6eb; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, transform .15s; }
+    nav button:hover { background: #383c46; }
+    nav button:active { transform: scale(.97); }
+    nav button:focus-visible { outline: 2px solid #a8c7fa; outline-offset: 2px; }
+    nav button.on { background: #a8c7fa; border-color: #a8c7fa; color: #1b1d22; }
+    #musicBtn { background: transparent; }
+    #musicBtn.on { background: #a8c7fa; }
+    iframe { width: 100%; max-width: 720px; height: 600px; border: 0; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Escolher cena">
+    <button id="b1" class="on" aria-pressed="true">Ele pensando nela</button>
+    <button id="b2" aria-pressed="false">Ela pensando nele</button>
+    <button id="musicBtn" type="button" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V3l7-1.5v9"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="11.5" cy="10.5" r="1.6"/></svg>
+      <span id="musicLabel">Música: desligada</span>
+    </button>
+  </nav>
+  <iframe id="frame" src="garoto.html" title="Animação"></iframe>
+  <audio id="bgm" src="music/lying-has-to-stop-clairo.mp3" loop preload="auto"></audio>
+
+  <script>
+    const frame = document.getElementById("frame");
+    const b1 = document.getElementById("b1");
+    const b2 = document.getElementById("b2");
+    const btns = { "garoto.html": b1, "garota.html": b2 };
+    for (const [src, btn] of Object.entries(btns)) {
+      btn.onclick = () => {
+        frame.src = src;
+        Object.values(btns).forEach(b => {
+          b.classList.toggle("on", b === btn);
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+      };
+    }
+
+    // Música de fundo
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+    const musicLabel = document.getElementById("musicLabel");
+    bgm.volume = 0.4;
+
+    function syncBtn() {
+      const on = !bgm.paused;
+      musicBtn.classList.toggle("on", on);
+      musicBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      musicLabel.textContent = on ? "Música: ligada" : "Música: desligada";
+    }
+    bgm.addEventListener("play", syncBtn);
+    bgm.addEventListener("pause", syncBtn);
+
+    function unlock(e) {
+      if (e && e.target && e.target.closest && e.target.closest("#musicBtn")) return;
+      bgm.play().then(disarm).catch(() => {});
+    }
+    function onBlur() {
+      setTimeout(() => { if (document.activeElement === frame) unlock(); }, 0);
+    }
+    function disarm() {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+      window.removeEventListener("blur", onBlur);
+    }
+
+    musicBtn.onclick = () => {
+      disarm();
+      if (bgm.paused) bgm.play().catch(() => {});
+      else bgm.pause();
+    };
+
+    // Tenta tocar ao abrir; se o navegador bloquear, começa no primeiro clique
+    bgm.play().catch(() => {
+      document.addEventListener("pointerdown", unlock);
+      document.addEventListener("keydown", unlock);
+      window.addEventListener("blur", onBlur);
+    });
+
+    window.addEventListener("message", (e) => {
+      if (e.origin === location.origin && e.source === frame.contentWindow && e.data && e.data.h) {
+        frame.style.height = e.data.h + "px";
+      }
+    });
+  </script>
+</body>
+</html>
